@@ -219,7 +219,7 @@ const FakerSchemaEditorScreen = ({
           data-testid="faker-schema-editor-loader"
           className={schemaEditorLoaderStyles}
         >
-          <SpinLoaderWithLabel progressText="thinking..." />
+          <SpinLoaderWithLabel progressText="Thinking..." />
         </div>
       )}
       {fakerSchemaGenerationState.status === 'completed' && (
