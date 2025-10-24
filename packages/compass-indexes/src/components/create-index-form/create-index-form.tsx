@@ -50,7 +50,6 @@ export type CreateIndexFormProps = {
   onAddFieldClick: () => void; // Plus icon.
   onRemoveFieldClick: (idx: number) => void; // Minus icon.
   onTabClick: (tab: Tab) => void;
-  showIndexesGuidanceVariant?: boolean;
   query: Document | null;
 };
 
@@ -64,7 +63,6 @@ function CreateIndexForm({
   onAddFieldClick,
   onRemoveFieldClick,
   onTabClick,
-  showIndexesGuidanceVariant,
 }: CreateIndexFormProps) {
   const { id: connectionId } = useConnectionInfo();
   const rollingIndexesFeatureEnabled = !!usePreference('enableRollingIndexes');
@@ -88,10 +86,8 @@ function CreateIndexForm({
       });
   }, [schemaFields]);
 
-  const showIndexesGuidanceIndexFlow =
-    showIndexesGuidanceVariant && currentTab === 'IndexFlow';
-  const showIndexesGuidanceQueryFlow =
-    showIndexesGuidanceVariant && currentTab === 'QueryFlow';
+  const showIndexFlow = currentTab === 'IndexFlow';
+  const showQueryFlow = currentTab === 'QueryFlow';
 
   const { database: dbName, collection: collectionName } = toNS(namespace);
 
@@ -101,60 +97,37 @@ function CreateIndexForm({
         className={createIndexModalFieldsStyles}
         data-testid="create-index-form"
       >
-        {!showIndexesGuidanceVariant ? (
-          <Body weight="medium" className={indexFieldsHeaderStyles}>
-            Index fields
-          </Body>
-        ) : (
-          <RadioBoxGroup
-            aria-labelledby="index-flows"
-            data-testid="create-index-form-flows"
-            id="create-index-form-flows"
-            onChange={(e) => {
-              const tabName =
-                e.target.value === 'IndexFlow'
-                  ? 'Start with an Index'
-                  : 'Start with a Query';
-              track(`${tabName} Tab Clicked`, {
-                context: 'Create Index Modal',
-              });
-              onTabClick(e.target.value as Tab);
-            }}
-            value={currentTab}
-            className={createIndexModalFlowsStyles}
-          >
-            <RadioBox id="index-flow" value={'IndexFlow'}>
-              Start with an Index
-            </RadioBox>
-            <RadioBox id="query-flow" value={'QueryFlow'}>
-              Start with a Query
-            </RadioBox>
-          </RadioBoxGroup>
-        )}
+        <RadioBoxGroup
+          aria-labelledby="index-flows"
+          data-testid="create-index-form-flows"
+          id="create-index-form-flows"
+          onChange={(e) => {
+            const tabName =
+              e.target.value === 'IndexFlow'
+                ? 'Start with an Index'
+                : 'Start with a Query';
+            track(`${tabName} Tab Clicked`, {
+              context: 'Create Index Modal',
+            });
+            onTabClick(e.target.value as Tab);
+          }}
+          value={currentTab}
+          className={createIndexModalFlowsStyles}
+        >
+          <RadioBox id="index-flow" value={'IndexFlow'}>
+            Start with an Index
+          </RadioBox>
+          <RadioBox id="query-flow" value={'QueryFlow'}>
+            Start with a Query
+          </RadioBox>
+        </RadioBoxGroup>
 
-        {fields.length > 0 ? (
-          // Variant UI
-          showIndexesGuidanceVariant && showIndexesGuidanceIndexFlow ? (
-            <IndexFlowSection
-              fields={fields}
-              dbName={dbName}
-              collectionName={collectionName}
-              createIndexFieldsComponent={
-                <CreateIndexFields
-                  schemaFields={schemaFieldNames}
-                  fields={fields}
-                  serverVersion={serverVersion}
-                  isRemovable={!(fields.length > 1)}
-                  onSelectFieldNameClick={onSelectFieldNameClick}
-                  onSelectFieldTypeClick={onSelectFieldTypeClick}
-                  onAddFieldClick={onAddFieldClick}
-                  onRemoveFieldClick={onRemoveFieldClick}
-                />
-              }
-            />
-          ) : (
-            // Control UI
-            !showIndexesGuidanceQueryFlow && (
+        {fields.length > 0 && showIndexFlow && (
+          <IndexFlowSection
+            fields={fields}
+            dbName={dbName}
+            collectionName={collectionName}
+            createIndexFieldsComponent={
               <CreateIndexFields
                 schemaFields={schemaFieldNames}
                 fields={fields}
@@ -165,12 +138,12 @@ function CreateIndexForm({
                 onAddFieldClick={onAddFieldClick}
                 onRemoveFieldClick={onRemoveFieldClick}
               />
-            )
-          )
-        ) : null}
+            }
+          />
+        )}
       </div>
 
-      {showIndexesGuidanceQueryFlow && (
+      {showQueryFlow && (
         <QueryFlowSection
           schemaFields={schemaFields}
           serverVersion={serverVersion}
@@ -181,7 +154,7 @@ function CreateIndexForm({
 
       <Accordion
         data-testid="create-index-modal-toggle-options"
-        text={showIndexesGuidanceVariant ? 'Index Options' : 'Options'}
+        text="Index Options"
         setOpen={() => {
           track('Options Clicked', {
             context: 'Create Index Modal',

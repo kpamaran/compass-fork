@@ -17,11 +17,7 @@ describe('CreateIndexForm', () => {
     onTabClickSpy = sinon.spy();
   });
 
-  const renderComponent = ({
-    showIndexesGuidanceVariant,
-  }: {
-    showIndexesGuidanceVariant?: boolean;
-  }) => {
+  const renderComponent = () => {
     render(
       <Provider store={store}>
         <CreateIndexForm
@@ -39,7 +35,6 @@ describe('CreateIndexForm', () => {
           onAddFieldClick={() => {}}
           onRemoveFieldClick={() => {}}
           onTabClick={onTabClickSpy}
-          showIndexesGuidanceVariant={showIndexesGuidanceVariant || false}
           query={null}
         />
       </Provider>
@@ -47,27 +42,19 @@ describe('CreateIndexForm', () => {
   };
 
   it('renders the create index form', () => {
-    renderComponent({});
+    renderComponent();
     expect(screen.getByTestId('create-index-form')).to.exist;
   });
 
-  describe('when showIndexesGuidanceVariant is false', () => {
-    it('renders the RadioBoxGroup', () => {
-      renderComponent({});
-      expect(screen.queryByTestId('create-index-form-flows')).not.to.exist;
-    });
+  it('renders the RadioBoxGroup', () => {
+    renderComponent();
+    expect(screen.getByTestId('create-index-form-flows')).to.exist;
   });
 
-  describe('when showIndexesGuidanceVariant is true', () => {
-    it('renders the RadioBoxGroup', () => {
-      renderComponent({ showIndexesGuidanceVariant: true });
-      expect(screen.getByTestId('create-index-form-flows')).to.exist;
-    });
-    it('calls onTabClick when a RadioBox is selected', () => {
-      renderComponent({ showIndexesGuidanceVariant: true });
-      const radioBox = screen.getByLabelText('Start with a Query');
-      fireEvent.click(radioBox);
-      expect(onTabClickSpy).to.be.calledWith('QueryFlow');
-    });
+  it('calls onTabClick when a RadioBox is selected', () => {
+    renderComponent();
+    const radioBox = screen.getByLabelText('Start with a Query');
+    fireEvent.click(radioBox);
+    expect(onTabClickSpy).to.be.calledWith('QueryFlow');
   });
 });
