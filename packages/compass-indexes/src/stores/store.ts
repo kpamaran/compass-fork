@@ -132,8 +132,8 @@ export function activateIndexesPlugin(
   on(
     localAppRegistry,
     'open-create-index-modal',
-    (openCreateModalRequest?: { query: Document }) => {
-      void store.dispatch(createIndexOpened(openCreateModalRequest?.query));
+    () => {
+      void store.dispatch(createIndexOpened());
     }
   );
 
