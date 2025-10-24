@@ -140,7 +140,7 @@ const GeneratingScreen: React.FunctionComponent<{
     <div className={loaderStyles}>
       <CancelLoader
         data-testid="generating-rules"
-        progressText="Generating rules"
+        progressText="Thinking…"
         cancelText="Stop"
         onCancel={onCancelClicked}
       />
